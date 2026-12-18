@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f5eafa">
+<title>تخته هوشمند شاهویردی</title>
+<style>
+:root{--bg:#f7f2fa;--panel:#fffaff;--ink:#463d55;--muted:#897d98;--accent:#b99bd5;--accent2:#a9cbdc;--pink:#efc6d8;--line:#eadff0;--shadow:0 8px 26px #6b54751a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;overflow:hidden}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:9px 12px;background:#f0e7f7;color:var(--ink);cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(.97)}button.active{background:#d9c5eb;box-shadow:inset 0 0 0 2px #a987c9}button.primary{background:#9e7bc0;color:white}button.danger{background:#f8dce4;color:#8e405c}
+header{height:58px;background:linear-gradient(100deg,#f9eaf2,#eee8fa,#e7f3f8);display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);gap:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold}.logo{width:36px;height:36px;border-radius:13px;background:linear-gradient(145deg,#c9a9e3,#f1c7d9);display:grid;place-items:center;color:white;font-size:21px;box-shadow:var(--shadow)}
+.header-actions{display:flex;gap:6px;align-items:center}.small{font-size:12px;color:var(--muted)}
+main{height:calc(100dvh - 58px);display:flex;position:relative}
+#sidebar{width:270px;max-width:85vw;background:var(--panel);border-left:1px solid var(--line);box-shadow:var(--shadow);overflow:auto;padding:12px;z-index:5;transition:transform .2s}
+#sidebar.closed{display:none}.section{border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;background:#fff}
+.section h3{font-size:13px;margin:0 0 9px;color:#806a96}.toolgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.toolgrid button{min-height:54px;font-size:11px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.ico{font-size:19px}
+#workspace{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+#topbar{min-height:48px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff9;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+#boardWrap{flex:1;position:relative;overflow:hidden;background:#eeeaf1;touch-action:none}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bottom{height:48px;background:#fff9;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
+#pages{display:flex;gap:5px;max-width:60%;overflow:auto}
+.pagebtn{padding:7px 11px;font-size:12px}.pagebtn.active{background:#bda2d6;color:white}
+.panel-floating{position:absolute;top:10px;left:10px;background:#fffefaed;border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);z-index:4;display:none;max-width:min(310px,90%);max-height:70%;overflow:auto}
+.panel-floating.show{display:block}.panel-floating h3{font-size:13px;margin:0 0 8px}.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}.row label{font-size:12px;color:var(--muted)}input[type=color]{width:34px;height:32px;border:0;background:none;padding:0}input[type=range]{width:100px}input[type=number]{width:65px;padding:6px;border:1px solid var(--line);border-radius:8px}input[type=text]{min-width:0;flex:1;padding:8px;border:1px solid var(--line);border-radius:9px}
+#toast{position:absolute;bottom:58px;left:50%;transform:translateX(-50%);background:#51445f;color:white;padding:9px 14px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}#toast.show{opacity:1}
+.modalback{position:absolute;inset:0;background:#34283b55;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.modalback.show{display:flex}.modal{width:min(440px,100%);background:white;border-radius:18px;padding:16px;box-shadow:var(--shadow)}.modal h2{font-size:17px;margin:0 0 12px}.modal input,.modal textarea,.modal select{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;margin:5px 0}
+#fileInput{display:none}
+@media(max-width:700px){header{height:52px;padding:0 6px;gap:5px}.brand{font-size:12px;flex:0 0 auto;max-width:31vw;gap:5px}.brand .small{display:none}.logo{width:29px;height:29px;flex:0 0 29px}.header-actions{flex:1;min-width:0;max-width:69vw;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;white-space:nowrap;justify-content:flex-start;gap:4px}.header-actions button{flex:0 0 auto;padding:7px 8px;font-size:10px}main{height:calc(100dvh - 52px)}#sidebar{position:absolute;right:0;top:0;bottom:0;width:250px}#topbar{min-height:44px;padding:5px}#bottom{height:44px}.toolgrid{grid-template-columns:repeat(3,1fr)}}
+
+.recordBtn{background:#f9dce6!important;color:#93415f!important;font-weight:bold}
+.recordBtn.recording{background:#d94f78!important;color:#fff!important;animation:recPulse 1.4s infinite}
+@keyframes recPulse{50%{filter:brightness(.88)}}
+#recordPanel{position:absolute;z-index:15;top:58px;left:10px;width:min(330px,calc(100% - 20px));background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);display:none;max-height:75%;overflow:auto}
+#recordPanel.show{display:block}
+#recordPanel h3{margin:0 0 8px;font-size:14px}
+#recordPanel .recrow{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+#recordPanel button{font-size:12px}
+#recordStatus{font-size:12px;color:var(--muted);line-height:1.8}
+#recordClock{font-weight:bold;font-size:18px;color:#a33e64;direction:ltr}
+#timerBadge{position:absolute;z-index:9;top:10px;right:10px;background:#fffef0;border:1px solid #e8dcae;color:#725c25;padding:8px 12px;border-radius:12px;box-shadow:var(--shadow);font-weight:bold;display:none;direction:ltr}
+#timerBadge.show{display:block}
+#presentExit{display:none;position:fixed;z-index:50;top:10px;left:10px;background:#fff;color:#51445f;box-shadow:var(--shadow)}
+body.present header,body.present #sidebar,body.present #topbar,body.present #bottom{display:none!important}
+body.present main{height:100dvh}
+body.present #presentExit{display:block}
+@media(max-width:700px){.header-actions{gap:3px}.header-actions button{font-size:10px;padding:7px 8px}#recordPanel{top:48px}}
+
+.meter{height:9px;background:#f0eaf4;border-radius:20px;overflow:hidden;margin:8px 0}.meter>div{height:100%;width:0;background:linear-gradient(90deg,#9ccdbd,#d6b3e8,#e58da9);transition:width .08s}
+#recordStatus{overflow-wrap:anywhere}.toolhint{font-size:11px;color:#8b7c98;line-height:1.9}
+body.laserMode #board{cursor:none!important}#laserDot{position:fixed;z-index:60;width:18px;height:18px;border:3px solid #e34f70;border-radius:50%;background:#ff8ca344;pointer-events:none;display:none;box-shadow:0 0 15px #e34f70}
+body.spotMode #board{cursor:crosshair}
+@media(max-width:700px){#recordPanel{max-height:82vh}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✦</div><div>تخته هوشمند شاهویردی<div class="small">نسخه ۳ · آموزش خلاق، یادگیری ماندگار</div></div></div>
+ <div class="header-actions"><button id="recordOpen" class="recordBtn">● ضبط تدریس</button><button id="menuToggle">☰ ابزارها</button><button id="timerOpen">⏱ تایمر</button><button id="presentOpen">⛶ ارائه</button><button id="saveBtn">ذخیره</button><button id="loadBtn">بازیابی</button><button id="exportBtn">خروجی PNG</button></div>
+</header>
+<main>
+<aside id="sidebar">
+ <div class="section"><h3>ابزارهای نوشتن</h3><div class="toolgrid">
+ <button data-tool="select" class="active"><span class="ico">↖</span>انتخاب و حرکت</button>
+ <button data-tool="pen"><span class="ico">✎</span>قلم</button><button data-tool="highlight"><span class="ico">🖍</span>هایلایت</button><button id="handwritingBtn"><span class="ico">✍</span>دست‌نویس</button><button data-tool="eraser"><span class="ico">⌫</span>پاک‌کن</button>
+ <button data-tool="line"><span class="ico">／</span>خط مستقیم</button><button data-tool="arrow"><span class="ico">➜</span>پیکان</button><button data-tool="text"><span class="ico">T</span>متن</button>
+ </div></div>
+ <div class="section"><h3>شکل‌های هندسی</h3><div class="toolgrid">
+ <button data-add="rect"><span class="ico">▭</span>مستطیل</button><button data-add="square"><span class="ico">□</span>مربع</button><button data-add="circle"><span class="ico">◯</span>دایره</button>
+ <button data-add="ellipse"><span class="ico">⬭</span>بیضی</button><button data-add="triangle"><span class="ico">△</span>مثلث</button><button data-add="rightTriangle"><span class="ico">◿</span>قائم‌الزاویه</button>
+ <button data-add="diamond"><span class="ico">◇</span>لوزی</button><button data-add="trapezoid"><span class="ico">⏢</span>ذوزنقه</button><button data-add="hexagon"><span class="ico">⬡</span>شش‌ضلعی</button>
+ <button data-add="pentagon"><span class="ico">⬠</span>پنج‌ضلعی</button><button data-add="parallelogram"><span class="ico">▱</span>متوازی‌الاضلاع</button><button data-add="semicircle"><span class="ico">◠</span>نیم‌دایره</button>
+ </div></div>
+ <div class="section"><h3>ابزارهای ریاضی</h3><div class="toolgrid">
+ <button data-add="ones"><span class="ico">▮</span>چینه یکی</button><button data-add="tens"><span class="ico">▥</span>ده‌تایی</button><button data-add="hundreds"><span class="ico">▦</span>صدتایی</button>
+ <button data-add="thousands"><span class="ico">▧</span>هزارتایی</button><button data-add="abacus"><span class="ico">🧮</span>چرتکه</button><button data-add="fraction"><span class="ico">◕</span>کسر دایره‌ای</button>
+ <button data-add="fractionRect"><span class="ico">▤</span>کسر مستطیلی</button><button data-add="clock"><span class="ico">◷</span>ساعت آموزشی</button><button data-add="numberline"><span class="ico">↔</span>محور ۰ تا ۱</button>
+ </div></div>
+ <div class="section"><h3>اندازه‌گیری و نمودار</h3><div class="toolgrid">
+ <button data-add="ruler"><span class="ico">📏</span>خط‌کش</button><button data-add="protractor"><span class="ico">◡</span>نقالهٔ دوطرفه</button><button data-add="setSquare45"><span class="ico">◿</span>گونیا ۴۵°</button><button data-add="setSquare3060"><span class="ico">◺</span>گونیا ۳۰°/۶۰°</button><button data-add="compass"><span class="ico">⚒</span>پرگار</button>
+ <button data-add="grid"><span class="ico">▦</span>صفحه مختصات</button><button data-add="barChart"><span class="ico">▥</span>نمودار ستونی</button><button data-add="lineChart"><span class="ico">⌁</span>نمودار خطی</button>
+ </div></div>
+ <div class="section"><h3>هندسه پویا و کسرها</h3><div class="toolgrid">
+ <button id="angleTool"><span class="ico">∠</span>زاویه‌ساز</button><button id="compassTool"><span class="ico">⚪</span>دایره با پرگار</button><button id="fractionTool"><span class="ico">½</span>تقسیم کسر</button>
+ <button id="laserTool"><span class="ico">🔴</span>اشاره‌گر لیزری</button><button id="spotlightTool"><span class="ico">🔦</span>نورافکن</button><button id="layerUp"><span class="ico">⬆</span>لایه جلو</button>
+ </div></div>
+ <div class="section"><h3>احجام سه‌بعدی (نمایش آموزشی)</h3><div class="toolgrid">
+ <button data-add="cube"><span class="ico">⬡</span>مکعب</button><button data-add="cuboid"><span class="ico">▱</span>مکعب‌مستطیل</button><button data-add="sphere"><span class="ico">●</span>کره</button>
+ <button data-add="cylinder"><span class="ico">▤</span>استوانه</button><button data-add="cone"><span class="ico">△</span>مخروط</button><button data-add="pyramid"><span class="ico">◇</span>هرم</button>
+ </div></div>
+ <div class="section"><h3>افزودن محتوا</h3><div class="toolgrid">
+ <button id="imageBtn"><span class="ico">🖼</span>افزودن تصویر</button><button id="pdfBtn"><span class="ico">📄</span>افزودن PDF</button><button id="clearBtn" class="danger"><span class="ico">⌧</span>پاک‌کردن صفحه</button>
+ </div></div>
+ <div class="section"><h3>مدیریت کلاس</h3><div class="toolgrid">
+ <button data-class="students"><span class="ico">👩‍🎓</span>فهرست دانش‌آموزان</button><button data-class="picker"><span class="ico">🎲</span>انتخاب تصادفی</button><button data-class="groups"><span class="ico">👥</span>گروه‌بندی</button><button data-class="attendance"><span class="ico">📋</span>حضور و غیاب</button>
+ </div></div>
+ <div class="section"><h3>ظاهر تخته</h3><div class="row"><label>پس‌زمینه</label><select id="bgMode"><option value="grid">شطرنجی</option><option value="plain">سفید</option><option value="dots">نقطه‌ای</option><option value="lines">خط‌دار</option><option value="dark">تیره</option></select></div>
+ <div class="row"><label>رنگ قلم</label><input id="color" type="color" value="#72549a"><label>ضخامت</label><input id="width" type="range" min="1" max="18" value="4"></div>
+ <div class="row"><label>رنگ شکل</label><input id="fillColor" type="color" value="#e7c9df"><label>شفافیت</label><input id="opacity" type="range" min="10" max="100" value="75"></div>
+ </div>
+ <div class="small" style="text-align:center;padding:8px">طراح ایده و برنامه: شاهویردی ✦</div>
+</aside>
+<section id="workspace">
+ <div id="topbar">
+ <button id="undo">↶ بازگشت</button><button id="redo">↷ انجام مجدد</button><button id="deleteObj">حذف انتخاب</button><button id="front">جلو</button><button id="back">عقب</button><button id="flipH">↔ قرینه افقی</button><button id="flipV">↕ قرینه عمودی</button><button id="rotate">⟳ چرخش ۱۵°</button><button id="copyObj">کپی</button><button id="zoomOut">−</button><span id="zoomLabel" class="small">۱۰۰٪</span><button id="zoomIn">＋</button>
+ </div>
+ <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="gridPattern" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ded5e5" stroke-width="1"/></pattern><pattern id="dotPattern" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cfc3d8"/></pattern><pattern id="linePattern" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 23H24" stroke="#d8dfe8" stroke-width="1"/></pattern></defs><rect id="boardbg" x="-5000" y="-5000" width="10000" height="10000" fill="url(#gridPattern)"/><g id="content"></g><g id="overlay"></g></svg></div>
+ <div id="bottom"><button id="prevPage">‹</button><div id="pages"></div><button id="nextPage">›</button><button id="addPage" class="primary">＋ صفحه</button></div>
+ <div id="toast"></div>
+ <div id="propPanel" class="panel-floating"><h3>تنظیمات شیء انتخاب‌شده</h3><div class="row"><label>رنگ</label><input id="objColor" type="color"><label>شفافیت</label><input id="objOpacity" type="range" min="10" max="100" value="80"></div><div class="row"><button id="cropObj">برش تصویر</button><button id="closeProp">بستن</button></div><div class="small">برای تغییر اندازه، دستگیره گوشه پایین شیء را بکشید. برای جابه‌جایی خود شیء را بکشید.</div></div>
+</section>
+</main>
+<div id="recordPanel">
+ <h3>ضبط تدریس شاهویردی</h3>
+ <div class="recrow"><button id="recAV" class="primary">تخته + صدای معلم</button><button id="recVideo">فقط تصویر تخته</button><button id="recAudio">فقط صدا</button></div>
+ <div class="recrow"><button id="micTest">🎙 آزمایش میکروفون</button><button id="recPause">Ⅱ مکث</button><button id="recStop" class="danger">■ پایان و ذخیره</button><button id="recClose">بستن</button></div>
+ <div id="recordClock">۰۰:۰۰</div><div class="meter"><div id="micLevel"></div></div><p id="recordStatus">برای ضبط صدا، اجازه میکروفون لازم است. ضبط تصویر از محتوای تخته انجام می‌شود.</p>
+</div>
+<div id="timerBadge">۰۰:۰۰</div>
+<button id="presentExit">✕ خروج از حالت ارائه</button>
+<input id="fileInput" type="file" accept="image/*,application/pdf">
+<div id="modalback" class="modalback"><div class="modal"><h2 id="modalTitle">افزودن متن</h2><div id="modalBody"></div><div class="row" style="justify-content:flex-end"><button id="modalCancel">انصراف</button><button id="modalOk" class="primary">تأیید</button></div></div></div>
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg', board=document.getElementById('board'), content=document.getElementById('content'), overlay=document.getElementById('overlay'), wrap=document.getElementById('boardWrap');
+let pages=[[]], page=0, tool='select', color='#72549a', fill='#e7c9df', strokeW=4, opacity=.75, zoom=1, pan={x:0,y:0}, selected=null, drawing=null, undoStack=[], redoStack=[], seq=0, modalCallback=null, pointerStart=null;
+const $=id=>document.getElementById(id);
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function el(tag,attrs={},parent=content){let n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n}
+function snapshot(){undoStack.push(JSON.stringify(pages));if(undoStack.length>60)undoStack.shift();redoStack=[]}
+function saveCurrent(){pages[page]=Array.from(content.children).map(n=>n.outerHTML)}
+function loadPage(){content.innerHTML=pages[page].join('');applyView();refreshPages();select(null)}
+function applyView(){let t=`translate(${pan.x} ${pan.y}) scale(${zoom})`;content.setAttribute('transform',t);overlay.setAttribute('transform',t);$('zoomLabel').textContent=Math.round(zoom*100)+'٪'}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));document.body.classList.toggle('laserMode',t==='laser');document.body.classList.toggle('spotMode',t==='spot');toast('ابزار فعال: '+({select:'انتخاب',pen:'قلم',eraser:'پاک‌کن',line:'خط',arrow:'پیکان',text:'متن',laser:'اشاره‌گر لیزری',spot:'نورافکن'}[t]||t))}
+function center(){let r=wrap.getBoundingClientRect();return {x:(r.width/2-pan.x)/zoom,y:(r.height/2-pan.y)/zoom}}
+function makeObj(type,x,y,w=130,h=90,attrs={}){snapshot();let g=el('g',{class:'obj', 'data-id':++seq,'data-type':type,transform:`translate(${x} ${y})`,...attrs});g.dataset.x=x;g.dataset.y=y;g.dataset.w=w;g.dataset.h=h;g.dataset.rot=0;g.dataset.sx=1;g.dataset.sy=1;
+ const common={stroke:color,'stroke-width':3,fill, 'fill-opacity':opacity,'stroke-linejoin':'round'};
+ const shape=(tag,a)=>el(tag,{...common,...a},g);
+ if(type==='rect'||type==='square'||type==='tens'||type==='hundreds'||type==='thousands')shape('rect',{x:0,y:0,width:w,height:h,rx:4});
+ else if(type==='circle'||type==='sphere')shape('circle',{cx:w/2,cy:h/2,r:Math.min(w,h)/2});
+ else if(type==='ellipse')shape('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2});
+ else if(type==='triangle')shape('polygon',{points:`${w/2},0 ${w},${h} 0,${h}`});
+ else if(type==='rightTriangle')shape('polygon',{points:`0,0 0,${h} ${w},${h}`});
+ else if(type==='diamond')shape('polygon',{points:`${w/2},0 ${w},${h/2} ${w/2},${h} 0,${h/2}`});
+ else if(type==='trapezoid')shape('polygon',{points:`${w*.2},0 ${w*.8},0 ${w},${h} 0,${h}`});
+ else if(type==='parallelogram')shape('polygon',{points:`${w*.2},0 ${w},0 ${w*.8},${h} 0,${h}`});
+ else if(type==='pentagon'||type==='hexagon')shape('polygon',{points:regularPoints(type==='pentagon'?5:6,w,h)});
+ else if(type==='semicircle')shape('path',{d:`M0 ${h} A${w/2} ${h} 0 0 1 ${w} ${h} Z`});
+ else if(type==='ones'){shape('rect',{x:w*.35,y:0,width:w*.3,height:h,fill:'#e8a9b8'});for(let i=1;i<5;i++)shape('line',{x1:w*.35,y1:h*i/5,x2:w*.65,y2:h*i/5,stroke:'#b86e86'})}
+ else if(type==='abacus'){shape('rect',{x:0,y:0,width:w,height:h,fill:'#f7e9d8'});for(let j=1;j<=5;j++){shape('line',{x1:8,y1:j*h/6,x2:w-8,y2:j*h/6,stroke:'#9b7a60'});for(let i=0;i<5;i++)shape('circle',{cx:18+i*(w-36)/4,cy:j*h/6,r:6,fill:['#d99baf','#a9c9dc','#c8b0df'][j%3]})}}
+ else if(type==='fraction'||type==='fractionRect'){let circ=type==='fraction',n=4;for(let i=0;i<n;i++){if(circ){let a1=-Math.PI/2+i*2*Math.PI/n,a2=a1+2*Math.PI/n;let x1=w/2+Math.cos(a1)*Math.min(w,h)*.48,y1=h/2+Math.sin(a1)*Math.min(w,h)*.48,x2=w/2+Math.cos(a2)*Math.min(w,h)*.48,y2=h/2+Math.sin(a2)*Math.min(w,h)*.48;shape('path',{d:`M${w/2} ${h/2} L${x1} ${y1} A${Math.min(w,h)*.48} ${Math.min(w,h)*.48} 0 0 1 ${x2} ${y2} Z`,fill:i===0?'#dcaac7':'#f5eaf2'})}else shape('rect',{x:i*w/n,y:0,width:w/n,height:h,fill:i===0?'#dcaac7':'#f5eaf2'})}}
+ else if(type==='clock'){shape('circle',{cx:w/2,cy:h/2,r:Math.min(w,h)*.48,fill:'#fff'});for(let i=1;i<=12;i++){let a=i*Math.PI/6-Math.PI/2;let tx=w/2+Math.cos(a)*w*.37,ty=h/2+Math.sin(a)*h*.37;let t=el('text',{x:tx,y:ty+5,'font-size':13,'text-anchor':'middle',fill:'#594c65'},g);t.textContent=i}shape('line',{x1:w/2,y1:h/2,x2:w/2,y2:h*.27,stroke:'#72549a','stroke-width':4,'data-hand':'hour'});shape('line',{x1:w/2,y1:h/2,x2:w*.76,y2:h*.5,stroke:'#d47c9c','stroke-width':3,'data-hand':'minute'});shape('circle',{cx:w/2,cy:h/2,r:4,fill:'#72549a'})}
+ else if(type==='numberline'){shape('line',{x1:0,y1:h/2,x2:w,y2:h/2,stroke:'#594c65','stroke-width':2});for(let i=0;i<=10;i++){let xx=i*w/10;shape('line',{x1:xx,y1:h*.4,x2:xx,y2:h*.6,stroke:'#594c65','stroke-width':1.5});let t=el('text',{x:xx,y:h*.82,'font-size':11,'text-anchor':'middle',fill:'#594c65'},g);t.textContent=i===0?'۰':i===10?'۱':'۰٫'+i}}
+ else if(type==='ruler'){shape('rect',{x:0,y:0,width:w,height:h,fill:'#e9d9a8','fill-opacity':.45,stroke:'#b99b62'});for(let i=0;i<=20;i++){let xx=i*w/20;shape('line',{x1:xx,y1:0,x2:xx,y2:i%2===0?h*.48:h*.25,stroke:'#766b58','stroke-width':1});if(i%2===0){let t=el('text',{x:xx+2,y:h*.78,'font-size':9,fill:'#766b58'},g);t.textContent=i/2}}}
+ else if(type==='protractor'){
+  const base=h*.92, radius=w*.48, rise=h*.88;
+  shape('path',{d:`M${w*.02} ${base} A${w*.48} ${rise} 0 0 1 ${w*.98} ${base} Z`,fill:'#b9dbe5','fill-opacity':.28,stroke:'#5e91a5','stroke-width':2});
+  shape('line',{x1:w*.02,y1:base,x2:w*.98,y2:base,stroke:'#5e91a5','stroke-width':2});
+  for(let i=0;i<=180;i+=2){
+   let a=Math.PI-i*Math.PI/180, x=w/2+Math.cos(a)*radius, y=base-Math.sin(a)*rise;
+   let major=i%10===0, mid=i%5===0, inner=major?.70:mid?.78:.86;
+   shape('line',{x1:w/2+Math.cos(a)*radius*inner,y1:base-Math.sin(a)*rise*inner,x2:x,y2:y,stroke:'#527f91','stroke-width':major?1.35:mid?1:.65});
+   if(major){let t=el('text',{x:w/2+Math.cos(a)*radius*.60,y:base-Math.sin(a)*rise*.60+3,'font-size':7.5,'text-anchor':'middle',fill:'#315f73'},g);t.textContent=i;let t2=el('text',{x:w/2+Math.cos(a)*radius*.49,y:base-Math.sin(a)*rise*.49+3,'font-size':6.5,'text-anchor':'middle',fill:'#a05d79'},g);t2.textContent=180-i;}
+  }
+  shape('circle',{cx:w/2,cy:base,r:3.5,fill:'#fff',stroke:'#527f91','stroke-width':1.2});
+ }
+ else if(type==='setSquare45'){
+  shape('polygon',{points:`8,8 8,${h-8} ${w-8},${h-8}`,fill:'#b9dbe5','fill-opacity':.30,stroke:'#5e91a5','stroke-width':2.5});
+  shape('polyline',{points:`22,${h-8} 22,${h-22} ${w-8},${h-22}`,fill:'none',stroke:'#5e91a5','stroke-width':1.2});
+  shape('path',{d:`M8 ${h-24} L24 ${h-24} L24 ${h-8}`,fill:'none',stroke:'#5e91a5','stroke-width':1.5});
+  let t=el('text',{x:w*.54,y:h*.62,'font-size':12,'text-anchor':'middle',fill:'#416f83'},g);t.textContent='۴۵°';
+ }
+ else if(type==='setSquare3060'){
+  shape('polygon',{points:`8,8 8,${h-8} ${w-8},${h-8}`,fill:'#e8c8d8','fill-opacity':.28,stroke:'#a66e91','stroke-width':2.5});
+  shape('path',{d:`M8 ${h-24} L24 ${h-24} L24 ${h-8}`,fill:'none',stroke:'#a66e91','stroke-width':1.5});
+  let t=el('text',{x:w*.27,y:h*.63,'font-size':11,'text-anchor':'middle',fill:'#8e5878'},g);t.textContent='۳۰°';
+  let t2=el('text',{x:w*.67,y:h*.83,'font-size':11,'text-anchor':'middle',fill:'#8e5878'},g);t2.textContent='۶۰°';
+ }
+ else if(type==='compass'){shape('line',{x1:w*.5,y1:8,x2:w*.18,y2:h,stroke:'#72549a','stroke-width':5});shape('line',{x1:w*.5,y1:8,x2:w*.82,y2:h,stroke:'#d17f9d','stroke-width':5});shape('circle',{cx:w*.5,cy:8,r:8,fill:'#c8a9df'});shape('path',{d:`M${w*.18} ${h} l-5 12 M${w*.82} ${h} l5 12`,stroke:'#51445f','stroke-width':2,fill:'none'})}
+ else if(type==='grid'){shape('rect',{x:0,y:0,width:w,height:h,fill:'#fff', 'fill-opacity':.65});for(let i=0;i<=10;i++){shape('line',{x1:i*w/10,y1:0,x2:i*w/10,y2:h,stroke:'#b7c8d6','stroke-width':i===5?2:1});shape('line',{x1:0,y1:i*h/10,x2:w,y2:i*h/10,stroke:'#b7c8d6','stroke-width':i===5?2:1})}}
+ else if(type==='barChart'||type==='lineChart'){shape('line',{x1:10,y1:h-10,x2:w-5,y2:h-10,stroke:'#594c65'});shape('line',{x1:10,y1:5,x2:10,y2:h-10,stroke:'#594c65'});let vals=[3,6,4,8,5];if(type==='barChart')vals.forEach((v,i)=>shape('rect',{x:22+i*22,y:h-10-v*8,width:13,height:v*8,fill:['#c9a9e3','#e9b9cf','#a9cbdc'][i%3]}));else shape('polyline',{points:vals.map((v,i)=>`${20+i*25},${h-10-v*8}`).join(' '),fill:'none',stroke:'#c77fa1','stroke-width':3})}
+ else if(type==='cube'||type==='cuboid'||type==='cylinder'||type==='cone'||type==='pyramid'){let d=type==='cube'?`M15 25 L65 5 L115 25 L65 45 Z M15 25 V85 L65 110 V45 M115 25 V85 L65 110`:type==='cuboid'?`M10 25 L70 5 L125 25 L65 48 Z M10 25 V85 L65 108 V48 M125 25 V85 L65 108`:type==='cylinder'?`M15 25 A50 15 0 0 1 115 25 V90 A50 15 0 0 1 15 90 Z M15 90 A50 15 0 0 0 115 90`:type==='cone'?`M65 5 L15 90 A50 15 0 0 0 115 90 Z M15 90 A50 15 0 0 0 115 90`: `M65 5 L10 95 L120 95 Z M65 5 L65 95`;shape('path',{d,fill:'#d9c5eb','fill-opacity':.35,stroke:'#8167a0','stroke-width':3})}
+ else {shape('rect',{x:0,y:0,width:w,height:h,rx:8})}
+ if(type==='thousands'){for(let i=1;i<10;i++)shape('line',{x1:i*w/10,y1:0,x2:i*w/10,y2:h,stroke:'#b68ab9'});for(let i=1;i<10;i++)shape('line',{x1:0,y1:i*h/10,x2:w,y2:i*h/10,stroke:'#b68ab9'})}
+ if(type==='hundreds'){for(let i=1;i<10;i++)shape('line',{x1:i*w/10,y1:0,x2:i*w/10,y2:h,stroke:'#b68ab9'});for(let i=1;i<10;i++)shape('line',{x1:0,y1:i*h/10,x2:w,y2:i*h/10,stroke:'#b68ab9'})}
+ if(type==='tens'){for(let i=1;i<10;i++)shape('line',{x1:0,y1:i*h/10,x2:w,y2:i*h/10,stroke:'#b68ab9'})}
+ addSelection(g);saveCurrent();return g}
+function regularPoints(n,w,h){let a=[];for(let i=0;i<n;i++){let ang=-Math.PI/2+i*2*Math.PI/n;a.push(`${w/2+Math.cos(ang)*w*.46},${h/2+Math.sin(ang)*h*.46}`)}return a.join(' ')}
+function addSelection(g){g.addEventListener('pointerdown',objPointer);g.addEventListener('click',e=>{if(tool==='select'){e.stopPropagation();select(g)}})}
+function select(g){selected=g;overlay.innerHTML='';$('propPanel').classList.toggle('show',!!g);if(!g)return;let b=g.getBBox();let rect=el('rect',{x:b.x-4,y:b.y-4,width:b.width+8,height:b.height+8,fill:'none',stroke:'#8c68b1','stroke-width':1.5,'stroke-dasharray':'5 3'},overlay);let h=el('circle',{cx:b.x+b.width+4,cy:b.y+b.height+4,r:7,fill:'#fff',stroke:'#8c68b1','stroke-width':2},overlay);h.style.cursor='nwse-resize';h.addEventListener('pointerdown',e=>{e.stopPropagation();resizeStart(e,g,b)});$('objColor').value=(g.querySelector('[stroke]')?.getAttribute('stroke')||'#72549a');}
+let drag=null;
+function objPointer(e){if(tool!=='select')return;e.stopPropagation();let g=e.currentTarget;select(g);let p=point(e);let tr=g.transform.baseVal.consolidate()?.matrix;drag={g,dx:p.x-(+g.dataset.x),dy:p.y-(+g.dataset.y)};g.setPointerCapture?.(e.pointerId);snapshot();board.setPointerCapture(e.pointerId)}
+function resizeStart(e,g,b){let p=point(e);drag={resize:g,start:p,w:+g.dataset.w,h:+g.dataset.h,x:+g.dataset.x,y:+g.dataset.y};snapshot();board.setPointerCapture(e.pointerId)}
+function point(e){let r=wrap.getBoundingClientRect();return {x:(e.clientX-r.left-pan.x)/zoom,y:(e.clientY-r.top-pan.y)/zoom}}
+board.addEventListener('pointerdown',e=>{if(tool==='laser'||tool==='spot'){e.preventDefault();return}if(tool==='eraser'){snapshot();eraseAt(e);return}if(e.target!==board&&e.target.id!=='boardbg')return;let p=point(e);if(tool==='pen'||tool==='highlight'||tool==='line'||tool==='arrow'){snapshot();let g=el('g',{class:'obj','data-id':++seq,'data-type':tool,transform:'translate(0 0)'});g.dataset.x=0;g.dataset.y=0;g.dataset.w=100;g.dataset.h=100;g.dataset.rot=0;g.dataset.sx=1;g.dataset.sy=1;drawing={tool,pts:[p],start:p,node:null,group:g};if(tool==='pen')drawing.node=el('path',{d:`M${p.x} ${p.y}`,fill:'none',stroke:color,'stroke-width':strokeW,'stroke-linecap':'round','stroke-linejoin':'round'},g);else drawing.node=el('line',{x1:p.x,y1:p.y,x2:p.x,y2:p.y,stroke:color,'stroke-width':strokeW,'stroke-linecap':'round',...(tool==='arrow'?{'marker-end':'url(#arrowhead)'}:{})},g);addSelection(g);}else if(tool==='text'){openModal('نوشتن متن','<input id="txtVal" placeholder="متن موردنظر را بنویسید"><div class="row"><label>اندازه</label><input id="txtSize" type="number" value="24"></div>',()=>{let t=el('text',{x:p.x,y:p.y,'font-size':+$('txtSize').value||24,fill:color,'font-family':'Tahoma'});t.textContent=$('txtVal').value;let g=wrapText(t,p.x,p.y);saveCurrent();setTool('select');select(g)});}else if(tool==='select'){select(null)}});
+board.addEventListener('pointermove',e=>{let p=point(e);if(tool==='eraser' && (e.buttons||e.pointerType==='touch')){eraseAt(e);return}if(drag){if(drag.resize){let nw=Math.max(25,drag.w+p.x-(drag.x+drag.w)),nh=Math.max(25,drag.h+p.y-(drag.y+drag.h));drag.g.dataset.w=nw;drag.g.dataset.h=nh;let first=drag.g.firstElementChild;if(first){if(first.hasAttribute('width'))first.setAttribute('width',nw);if(first.hasAttribute('height'))first.setAttribute('height',nh);if(first.hasAttribute('r'))first.setAttribute('r',Math.min(nw,nh)/2);if(first.hasAttribute('rx'))first.setAttribute('rx',Math.min(8,nw/10))}}else{drag.g.dataset.x=p.x-drag.dx;drag.g.dataset.y=p.y-drag.dy;drag.g.setAttribute('transform',`translate(${drag.g.dataset.x} ${drag.g.dataset.y}) rotate(${drag.g.dataset.rot||0}) scale(${drag.g.dataset.sx||1} ${drag.g.dataset.sy||1})`)}select(drag.g);return}
+ if(drawing){if(drawing.tool==='pen'||drawing.tool==='highlight'){drawing.pts.push(p);drawing.node.setAttribute('d',drawing.pts.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(' '))}else{drawing.node.setAttribute('x2',p.x);drawing.node.setAttribute('y2',p.y)}}});
+board.addEventListener('pointerup',()=>{if(drag){drag=null;saveCurrent()}if(drawing){drawing=null;saveCurrent()}});
+// Laser pointer and spotlight are temporary teaching aids; they are not saved on the board.
+const laserDot=document.createElement('div');laserDot.id='laserDot';document.body.appendChild(laserDot);let laserHide=null,spotNode=null;
+board.addEventListener('pointermove',e=>{if(tool==='laser'){laserDot.style.display='block';laserDot.style.left=(e.clientX-9)+'px';laserDot.style.top=(e.clientY-9)+'px';clearTimeout(laserHide);laserHide=setTimeout(()=>laserDot.style.display='none',950)}else if(tool==='spot'){let p=point(e);overlay.innerHTML='';el('circle',{cx:p.x,cy:p.y,r:58,fill:'#fff6a8','fill-opacity':.18,stroke:'#e6b95e','stroke-width':2},overlay)}});
+board.addEventListener('pointerleave',()=>{laserDot.style.display='none';if(tool==='spot')overlay.innerHTML=''});
+
+function eraseAt(e){let target=document.elementFromPoint(e.clientX,e.clientY);let g=target?.closest?.('.obj');if(g&&content.contains(g)){g.remove();if(selected===g)select(null);saveCurrent();return}if(target&&target.tagName&&['path','line','polyline'].includes(target.tagName.toLowerCase())&&content.contains(target)){target.remove();saveCurrent()}}
+function wrapText(t,x,y){let g=el('g',{class:'obj','data-id':++seq,'data-type':'text',transform:`translate(${x} ${y})`});g.appendChild(t);g.dataset.x=x;g.dataset.y=y;g.dataset.w=100;g.dataset.h=35;g.dataset.rot=0;g.dataset.sx=1;g.dataset.sy=1;content.appendChild(g);addSelection(g);return g}
+function openModal(title,body,cb){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalback').classList.add('show');modalCallback=cb}
+$('modalCancel').onclick=()=>$('modalback').classList.remove('show');$('modalOk').onclick=()=>{if(modalCallback)modalCallback();$('modalback').classList.remove('show')};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{let p=center(),type=b.dataset.add;let wide=type==='clock'?150:(type==='protractor'?180:(type==='setSquare3060'?180:130)), high=type==='clock'?150:(type==='protractor'?130:(type==='setSquare45'?130:(type==='setSquare3060'?110:90)));let g=makeObj(type,p.x-wide/2,p.y-high/2,wide,high);select(g);setTool('select')});
+// Version 3: configurable geometry tools.
+$('angleTool').onclick=()=>openModal('ساخت زاویه','<p>اندازه زاویه را بر حسب درجه انتخاب کنید.</p><input id="angleValue" type="number" min="1" max="359" value="60"><p class="toolhint">زاویه به‌صورت دو نیم‌خط، کمان و برچسب روی تخته قرار می‌گیرد.</p>',()=>{let deg=Math.max(1,Math.min(359,Number($('angleValue').value)||60)),p=center(),r=85,a=0,b=-deg*Math.PI/180;snapshot();let g=el('g',{class:'obj','data-id':++seq,'data-type':'angle',transform:`translate(${p.x-95} ${p.y-95})`});let line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':3,'stroke-linecap':'round'},g);line(95,95,185,95);line(95,95,95+r*Math.cos(b),95+r*Math.sin(b));let x1=95+24*Math.cos(a),y1=95+24*Math.sin(a),x2=95+24*Math.cos(b),y2=95+24*Math.sin(b);el('path',{d:`M${x1} ${y1} A24 24 0 0 1 ${x2} ${y2}`,fill:'none',stroke:'#d17f9d','stroke-width':3},g);let t=el('text',{x:95+42*Math.cos((a+b)/2),y:95+42*Math.sin((a+b)/2),'font-size':15,fill:'#74568f','text-anchor':'middle'},g);t.textContent=deg+'°';g.dataset.x=p.x-95;g.dataset.y=p.y-95;g.dataset.w=190;g.dataset.h=190;g.dataset.rot=0;g.dataset.sx=1;g.dataset.sy=1;addSelection(g);saveCurrent();select(g)});
+$('compassTool').onclick=()=>openModal('دایره با پرگار','<p>شعاع دایره را به واحد دلخواه تخته وارد کنید.</p><input id="circleRadius" type="number" min="20" max="300" value="90"><p class="toolhint">مرکز و شعاع دایره با خط راهنمای شعاع نمایش داده می‌شود.</p>',()=>{let r=Math.max(20,Math.min(300,Number($('circleRadius').value)||90)),p=center();snapshot();let g=el('g',{class:'obj','data-id':++seq,'data-type':'compass-circle',transform:`translate(${p.x-r-10} ${p.y-r-10})`});el('circle',{cx:r+10,cy:r+10,r,fill:'#d9c5eb','fill-opacity':.12,stroke:color,'stroke-width':3},g);el('line',{x1:r+10,y1:r+10,x2:r*2+10,y2:r+10,stroke:'#d17f9d','stroke-width':2,'stroke-dasharray':'5 3'},g);let t=el('text',{x:r+18,y:r+5,'font-size':13,fill:'#a14e75'},g);t.textContent='r = '+r;g.dataset.x=p.x-r-10;g.dataset.y=p.y-r-10;g.dataset.w=2*r+20;g.dataset.h=2*r+20;g.dataset.rot=0;g.dataset.sx=1;g.dataset.sy=1;addSelection(g);saveCurrent();select(g)});
+$('fractionTool').onclick=()=>openModal('تقسیم شکل به قسمت‌های مساوی','<p>نوع شکل و تعداد قسمت‌ها را انتخاب کنید.</p><select id="fractionKind"><option value="circle">دایره</option><option value="rect">مستطیل</option></select><input id="fractionParts" type="number" min="2" max="12" value="6"><p class="toolhint">قسمت اول رنگی می‌شود تا مفهوم صورت و مخرج کسر آموزش داده شود.</p>',()=>{let n=Math.max(2,Math.min(12,Number($('fractionParts').value)||6)),kind=$('fractionKind').value,p=center(),w=150,h=110;snapshot();let g=el('g',{class:'obj','data-id':++seq,'data-type':'fraction-custom',transform:`translate(${p.x-w/2} ${p.y-h/2})`});if(kind==='rect'){for(let i=0;i<n;i++)el('rect',{x:i*w/n,y:0,width:w/n,height:h,fill:i===0?'#dcaac7':'#f5eaf2',stroke:color,'stroke-width':2},g)}else{let r=55,cx=75,cy=55;for(let i=0;i<n;i++){let a=-Math.PI/2+i*2*Math.PI/n,b=a+2*Math.PI/n,x1=cx+r*Math.cos(a),y1=cy+r*Math.sin(a),x2=cx+r*Math.cos(b),y2=cy+r*Math.sin(b);el('path',{d:`M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z`,fill:i===0?'#dcaac7':'#f5eaf2',stroke:color,'stroke-width':1.5},g)}}let t=el('text',{x:w/2,y:h+20,'font-size':15,fill:'#74568f','text-anchor':'middle'},g);t.textContent='۱ / '+n;g.dataset.x=p.x-w/2;g.dataset.y=p.y-h/2;g.dataset.w=w;g.dataset.h=h+25;g.dataset.rot=0;g.dataset.sx=1;g.dataset.sy=1;addSelection(g);saveCurrent();select(g)});
+$('laserTool').onclick=()=>setTool('laser');$('spotlightTool').onclick=()=>setTool('spot');$('layerUp').onclick=()=>{if(selected){content.appendChild(selected);saveCurrent();toast('شیء به لایه جلو آمد')}};
+
+$('color').oninput=e=>color=e.target.value;$('fillColor').oninput=e=>fill=e.target.value;$('width').oninput=e=>strokeW=+e.target.value;$('opacity').oninput=e=>opacity=+e.target.value/100;
+$('menuToggle').onclick=()=>$('sidebar').classList.toggle('closed');
+$('bgMode').onchange=e=>{let v=e.target.value, bg=$('boardbg');bg.setAttribute('fill',({grid:'url(#gridPattern)',plain:'#fff',dots:'url(#dotPattern)',lines:'url(#linePattern)',dark:'#34313b'})[v]);};
+$('undo').onclick=()=>{if(!undoStack.length)return toast('عملیاتی برای بازگشت نیست');redoStack.push(JSON.stringify(pages));pages=JSON.parse(undoStack.pop());loadPage();toast('بازگشت انجام شد')};
+$('redo').onclick=()=>{if(!redoStack.length)return toast('عملیاتی برای انجام مجدد نیست');undoStack.push(JSON.stringify(pages));pages=JSON.parse(redoStack.pop());loadPage();toast('انجام مجدد شد')};
+$('deleteObj').onclick=()=>{if(selected){snapshot();selected.remove();select(null);saveCurrent()}};
+$('copyObj').onclick=()=>{if(!selected)return;let clone=selected.cloneNode(true),x=(+selected.dataset.x||0)+20,y=(+selected.dataset.y||0)+20;clone.dataset.id=++seq;clone.dataset.x=x;clone.dataset.y=y;clone.setAttribute('transform',`translate(${x} ${y})`);content.appendChild(clone);addSelection(clone);snapshot();select(clone);saveCurrent()};
+$('front').onclick=()=>{if(selected){content.appendChild(selected);saveCurrent()}};$('back').onclick=()=>{if(selected){content.insertBefore(selected,content.firstChild);saveCurrent()}};
+$('rotate').onclick=()=>{if(selected){let r=(+(selected.dataset.rot||0)+15)%360;selected.dataset.rot=r;selected.setAttribute('transform',`translate(${selected.dataset.x} ${selected.dataset.y}) rotate(${r}) scale(${selected.dataset.sx||1} ${selected.dataset.sy||1})`);saveCurrent()}};
+$('flipH').onclick=()=>flip('sx');$('flipV').onclick=()=>flip('sy');function flip(k){if(!selected)return;selected.dataset[k]=-(+(selected.dataset[k]||1));selected.setAttribute('transform',`translate(${selected.dataset.x} ${selected.dataset.y}) rotate(${selected.dataset.rot||0}) scale(${selected.dataset.sx||1} ${selected.dataset.sy||1})`);saveCurrent()}
+$('objColor').oninput=e=>{if(selected){selected.querySelectorAll('[fill]').forEach(n=>n.setAttribute('fill',e.target.value));selected.querySelectorAll('[stroke]').forEach(n=>n.setAttribute('stroke',e.target.value));saveCurrent()}};
+$('objOpacity').oninput=e=>{if(selected){selected.querySelectorAll('[fill]').forEach(n=>n.setAttribute('fill-opacity',e.target.value/100));saveCurrent()}};
+$('closeProp').onclick=()=>select(null);
+$('clearBtn').onclick=()=>{openModal('پاک‌کردن صفحه','<p>تمام محتوای این صفحه پاک شود؟ صفحات دیگر دست‌نخورده می‌مانند.</p>',()=>{snapshot();content.innerHTML='';saveCurrent();select(null)})};
+$('zoomIn').onclick=()=>{zoom=Math.min(3,zoom*1.15);applyView()};$('zoomOut').onclick=()=>{zoom=Math.max(.35,zoom/1.15);applyView()};
+$('addPage').onclick=()=>{saveCurrent();snapshot();pages.push([]);page=pages.length-1;loadPage()};$('prevPage').onclick=()=>{if(page>0){saveCurrent();page--;loadPage()}};$('nextPage').onclick=()=>{if(page<pages.length-1){saveCurrent();page++;loadPage()}};function refreshPages(){$('pages').innerHTML='';pages.forEach((_,i)=>{let b=document.createElement('button');b.className='pagebtn'+(i===page?' active':'');b.textContent='صفحه '+(i+1);b.onclick=()=>{saveCurrent();page=i;loadPage()};$('pages').appendChild(b)})}
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('saveBtn').onclick=()=>{saveCurrent();download('پروژه-شاهویردی.json',JSON.stringify({version:1,pages,bg:$('bgMode').value}), 'application/json');toast('فایل پروژه ذخیره شد')};
+$('loadBtn').onclick=()=>{let i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);pages=d.pages||[[]];page=0;loadPage();toast('پروژه بازیابی شد')}catch(e){toast('فایل پروژه معتبر نیست')}};r.readAsText(f)};i.click()};
+$('exportBtn').onclick=()=>{saveCurrent();let clone=board.cloneNode(true);clone.setAttribute('xmlns',NS);clone.setAttribute('width',wrap.clientWidth);clone.setAttribute('height',wrap.clientHeight);let svg=new XMLSerializer().serializeToString(clone),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=wrap.clientWidth*2;c.height=wrap.clientHeight*2;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='تخته-شاهویردی.png';a.click();URL.revokeObjectURL(a.href);URL.revokeObjectURL(url)},'image/png')};img.src=url};
+$('imageBtn').onclick=()=>{let inp=$('fileInput');inp.accept='image/*';inp.onchange=()=>{let f=inp.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{let p=center();snapshot();let g=el('g',{class:'obj','data-id':++seq,'data-type':'image',transform:`translate(${p.x-70} ${p.y-55})`});let im=el('image',{x:0,y:0,width:140,height:110,href:rd.result,preserveAspectRatio:'xMidYMid meet'},g);g.dataset.x=p.x-70;g.dataset.y=p.y-55;g.dataset.w=140;g.dataset.h=110;g.dataset.rot=0;addSelection(g);saveCurrent();select(g)};rd.readAsDataURL(f)};inp.click()};
+$('pdfBtn').onclick=()=>{let inp=$('fileInput');inp.accept='application/pdf';inp.onchange=()=>{let f=inp.files[0];if(!f)return;let url=URL.createObjectURL(f);openModal('نمایش PDF','<p>فایل PDF در پنجره جداگانه مرورگر باز می‌شود. برای حفظ آفلاین بودن، نمایش داخلی PDF به قابلیت PDFخوان مرورگر وابسته است.</p><button id="openPdf" class="primary">بازکردن PDF</button>',()=>{});setTimeout(()=>{let b=document.getElementById('openPdf');if(b)b.onclick=()=>window.open(url,'_blank')},0)};inp.click()};
+$('cropObj').onclick=()=>toast('برش تعاملی تصویر در نسخه بعدی تکمیل می‌شود.');
+// pointer pan with middle/right button; two-finger pan/zoom remains browser-native
+board.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom=Math.max(.35,Math.min(3,zoom*(e.deltaY<0?1.08:.92)));applyView()}},{passive:false});
+board.addEventListener('contextmenu',e=>e.preventDefault());
+$('boardbg').addEventListener('pointerdown',e=>{if(e.button===1){pointerStart={x:e.clientX,y:e.clientY,pan:{...pan}};board.setPointerCapture(e.pointerId)}});
+board.addEventListener('pointermove',e=>{if(pointerStart){pan.x=pointerStart.pan.x+e.clientX-pointerStart.x;pan.y=pointerStart.pan.y+e.clientY-pointerStart.y;applyView()}});
+board.addEventListener('pointerup',()=>pointerStart=null);
+function addDefs(){let defs=board.querySelector('defs');let m=document.createElementNS(NS,'marker');m.setAttribute('id','arrowhead');m.setAttribute('markerWidth','8');m.setAttribute('markerHeight','8');m.setAttribute('refX','6');m.setAttribute('refY','3');m.setAttribute('orient','auto');let p=document.createElementNS(NS,'path');p.setAttribute('d','M0,0 L0,6 L7,3 z');p.setAttribute('fill',color);m.appendChild(p);defs.appendChild(m)}
+addDefs();refreshPages();applyView();
+
+// ===== امکانات افزوده نسخه ۰.۳: ضبط تدریس، تایمر و حالت ارائه =====
+const recPanel=$('recordPanel'), recStatus=$('recordStatus'), recClock=$('recordClock'), recOpen=$('recordOpen');
+let mediaRec=null, recChunks=[], recStream=null, recCanvas=null, recCtx=null, recFrameTimer=null, recClockTimer=null, recStarted=0, recElapsed=0, recMode='av', recBusy=false;
+function faDigits(v){return String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d])}
+function formatClock(ms){let n=Math.floor(ms/1000),m=Math.floor(n/60),s=n%60;return faDigits(String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'))}
+let micTestStream=null,micMeterFrame=null,micAudioContext=null;
+async function requestTeacherMic(){
+ // Keep the first request deliberately simple: some Android/browser combinations
+ // reject advanced audio constraints even when microphone permission is granted.
+ if(!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia!=='function'){
+  const err=new Error('مرورگر امکان دسترسی به میکروفون را در این نشانی فعال نکرده است. فایل را با Chrome از یک نشانی HTTPS باز کنید؛ مجوز تنظیمات گوشی به‌تنهایی کافی نیست.');
+  err.name='MicrophoneApiUnavailable'; throw err;
+ }
+ try{return await navigator.mediaDevices.getUserMedia({audio:true});}
+ catch(first){
+  if(first && (first.name==='OverconstrainedError' || first.name==='ConstraintNotSatisfiedError')) return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true}});
+  throw first;
+ }
+}
+function microphoneErrorText(e){
+ if(e.name==='NotAllowedError' || e.name==='PermissionDeniedError') return 'مرورگر درخواست میکروفون را رد کرده است. مجوز سایت و مجوز میکروفون Chrome را بررسی کنید؛ سپس صفحه را تازه‌سازی کنید.';
+ if(e.name==='NotFoundError' || e.name==='DevicesNotFoundError') return 'میکروفونی در دستگاه شناسایی نشد.';
+ if(e.name==='NotReadableError' || e.name==='TrackStartError') return 'میکروفون در دسترس نیست یا برنامه دیگری از آن استفاده می‌کند. برنامه‌های تماس/ضبط دیگر را ببندید.';
+ if(e.name==='MicrophoneApiUnavailable') return e.message;
+ if(e.name==='SecurityError') return 'مرورگر به‌دلیل امنیت نشانی صفحه دسترسی میکروفون را مسدود کرده است. تخته را با HTTPS در Chrome باز کنید.';
+ return 'خطای میکروفون ('+(e.name||'نامشخص')+'): '+(e.message||'جزئیات خطا در دسترس نیست.');
+}
+async function testMicrophone(){
+ const level=$('micLevel');level.style.width='0%';
+ try{
+  micTestStream=await requestTeacherMic();
+  micAudioContext=new (window.AudioContext||window.webkitAudioContext)();const source=micAudioContext.createMediaStreamSource(micTestStream),analyser=micAudioContext.createAnalyser();analyser.fftSize=256;source.connect(analyser);const data=new Uint8Array(analyser.frequencyBinCount);
+  recStatus.textContent='میکروفون فعال است؛ چند کلمه صحبت کنید تا نوار صدا حرکت کند. برای پایان آزمایش، دوباره دکمه را بزنید.';
+  const draw=()=>{if(!micTestStream)return;analyser.getByteTimeDomainData(data);let sum=0;for(let v of data)sum+=(v-128)*(v-128);let rms=Math.sqrt(sum/data.length);level.style.width=Math.min(100,Math.round(rms*1.8))+'%';micMeterFrame=requestAnimationFrame(draw)};draw();$('micTest').textContent='■ پایان آزمایش میکروفون';
+ }catch(e){recStatus.textContent='آزمایش میکروفون ناموفق بود. '+microphoneErrorText(e);}
+}
+function stopMicTest(){if(micMeterFrame)cancelAnimationFrame(micMeterFrame);micMeterFrame=null;micTestStream?.getTracks().forEach(t=>t.stop());micTestStream=null;micAudioContext?.close().catch(()=>{});micAudioContext=null;$('micLevel').style.width='0%';$('micTest').textContent='🎙 آزمایش میکروفون'}
+$('micTest').onclick=()=>{if(micTestStream)stopMicTest();else testMicrophone()};
+
+function openRecPanel(){recPanel.classList.toggle('show')}
+recOpen.onclick=openRecPanel;
+$('recClose').onclick=()=>recPanel.classList.remove('show');
+function boardSvgData(){
+ const clone=board.cloneNode(true);
+ const w=Math.max(640,wrap.clientWidth),h=Math.max(360,wrap.clientHeight);
+ clone.setAttribute('xmlns',NS);clone.setAttribute('width',w);clone.setAttribute('height',h);
+ return new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'});
+}
+async function paintRecordingFrame(){
+ if(!recCanvas||!recCtx)return;
+ try{
+  const blob=boardSvgData(),url=URL.createObjectURL(blob),img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
+  recCtx.fillStyle='#ffffff';recCtx.fillRect(0,0,recCanvas.width,recCanvas.height);
+  recCtx.drawImage(img,0,0,recCanvas.width,recCanvas.height);URL.revokeObjectURL(url);
+ }catch(e){recStatus.textContent='هشدار: دریافت تصویر تخته با خطا روبه‌رو شد.'}
+}
+async function beginRecording(mode){
+ if(recBusy||mediaRec){return}if(micTestStream)stopMicTest();
+ if(!window.MediaRecorder){recStatus.textContent='مرورگر شما ضبط داخلی را پشتیبانی نمی‌کند. از ضبط صفحه دستگاه استفاده کنید.';return}
+ recBusy=true;recMode=mode;recChunks=[];
+ try{
+  let audio=null;
+  if(mode==='av'||mode==='audio'){
+   audio=await requestTeacherMic();
+   const audioTracks=audio.getAudioTracks();
+   if(!audioTracks.length)throw new Error('مجوز داده شد اما مرورگر هیچ مسیر صوتی برنگرداند.');
+   audioTracks.forEach(t=>{t.enabled=true});
+  }
+  if(mode==='audio'){recStream=audio}
+  else{
+   recCanvas=document.createElement('canvas');
+   recCanvas.width=1280;recCanvas.height=720;recCtx=recCanvas.getContext('2d');
+   await paintRecordingFrame();
+   const video=recCanvas.captureStream(15);
+   if(mode==='av')audio.getAudioTracks().forEach(t=>video.addTrack(t));
+   recStream=video;
+   recFrameTimer=setInterval(paintRecordingFrame,250);
+  }
+  const candidates=mode==='audio'?['audio/webm;codecs=opus','audio/webm','audio/mp4']:['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm','video/mp4'];
+  const mime=candidates.find(t=>MediaRecorder.isTypeSupported?.(t));
+  mediaRec=new MediaRecorder(recStream,mime?{mimeType:mime}:{});
+  mediaRec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  mediaRec.onerror=()=>{recStatus.textContent='هنگام ضبط خطایی رخ داد.'};
+  mediaRec.onstop=()=>{
+   clearInterval(recFrameTimer);clearInterval(recClockTimer);
+   const type=mediaRec?.mimeType|| (mode==='audio'?'audio/webm':'video/webm');
+   const ext=type.includes('mp4')?(mode==='audio'?'m4a':'mp4'):(mode==='audio'?'webm':'webm');
+   const blob=new Blob(recChunks,{type});
+   if(blob.size){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='ضبط-تدریس-شاهویردی.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);recStatus.textContent='ضبط ذخیره شد. فایل را در پوشه دانلودها بررسی کنید.'}
+   else recStatus.textContent='فایل ضبط خالی است؛ دوباره امتحان کنید.';
+   recStream?.getTracks().forEach(t=>t.stop());recStream=null;mediaRec=null;recCanvas=null;recCtx=null;recOpen.classList.remove('recording');recOpen.textContent='● ضبط تدریس';recClock.textContent='۰۰:۰۰';recBusy=false;
+  };
+  recStarted=Date.now();recElapsed=0;mediaRec.start(1000);recOpen.classList.add('recording');recOpen.textContent='● در حال ضبط';
+  recStatus.textContent=mode==='av'?'ضبط تخته و صدای میکروفون فعال است. برای پایان، «پایان و ذخیره» را بزنید.':mode==='video'?'ضبط تصویر تخته فعال است؛ نیازی به مجوز میکروفون نیست.':'ضبط صدای میکروفون فعال است.';
+  recClockTimer=setInterval(()=>{let elapsed=recElapsed+(mediaRec&&mediaRec.state==='recording'?Date.now()-recStarted:0);recClock.textContent=formatClock(elapsed)},250);
+ }catch(e){
+  clearInterval(recFrameTimer);recStream?.getTracks().forEach(t=>t.stop());recStream=null;recCanvas=null;recCtx=null;recBusy=false;
+  recStatus.textContent='ضبط صدا شروع نشد. '+microphoneErrorText(e)+' اگر فقط تصویر تخته را می‌خواهید، گزینه «فقط تصویر تخته» را انتخاب کنید.';
+ }
+}
+$('recAV').onclick=()=>beginRecording('av');
+$('recVideo').onclick=()=>beginRecording('video');
+$('recAudio').onclick=()=>beginRecording('audio');
+$('recPause').onclick=()=>{
+ if(!mediaRec)return;
+ if(mediaRec.state==='recording'){mediaRec.pause();recElapsed+=Date.now()-recStarted;recClock.textContent=formatClock(recElapsed);$('recPause').textContent='▶ ادامه'}
+ else if(mediaRec.state==='paused'){mediaRec.resume();recStarted=Date.now();$('recPause').textContent='Ⅱ مکث'}
+};
+$('recStop').onclick=()=>{if(mediaRec&&mediaRec.state!=='inactive'){mediaRec.stop();recStatus.textContent='در حال آماده‌سازی فایل ضبط…'}};
+$('presentOpen').onclick=async()=>{
+ document.body.classList.add('present');
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.()}catch(e){}
+};
+$('presentExit').onclick=()=>{document.body.classList.remove('present');if(document.fullscreenElement)document.exitFullscreen?.()};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('present')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('present')});
+
+// Classroom countdown timer.
+let timerInterval=null,timerRemaining=0;
+$('timerOpen').onclick=()=>{
+ openModal('تایمر کلاس','<p>مدت زمان تایمر را به دقیقه وارد کنید.</p><input id="timerMinutes" type="number" min="1" max="240" value="10">',()=>{
+  let mins=Math.max(1,Math.min(240,Number($('timerMinutes').value)||10));
+  clearInterval(timerInterval);timerRemaining=mins*60*1000;$('timerBadge').classList.add('show');
+  const tick=()=>{ $('timerBadge').textContent=formatClock(timerRemaining);if(timerRemaining<=0){clearInterval(timerInterval);timerInterval=null;$('timerBadge').textContent='⏰ زمان تمام شد';try{if('vibrate' in navigator)navigator.vibrate([250,120,250])}catch{};toast('زمان فعالیت به پایان رسید.')}};
+  tick();timerInterval=setInterval(()=>{timerRemaining-=1000;tick()},1000);
+ });
+};
+$('timerBadge').onclick=()=>{clearInterval(timerInterval);timerInterval=null;$('timerBadge').classList.remove('show')};
+
+// Additional classroom utilities and finger handwriting.
+let classRoster=[];
+try{classRoster=JSON.parse(localStorage.getItem('shahverdi-roster')||'[]')}catch{}
+function saveRoster(){try{localStorage.setItem('shahverdi-roster',JSON.stringify(classRoster))}catch{}}
+function rosterDialog(){openModal('فهرست دانش‌آموزان','<p>نام‌ها را هر کدام در یک سطر وارد کنید.</p><textarea id="rosterText" rows="8" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px">'+classRoster.join('\n')+'</textarea>',()=>{classRoster=$('rosterText').value.split(/\n/).map(x=>x.trim()).filter(Boolean);saveRoster();toast(classRoster.length+' نام ذخیره شد.')})}
+function randomPicker(){if(!classRoster.length)return rosterDialog();let chosen=classRoster[Math.floor(Math.random()*classRoster.length)];openModal('انتخاب تصادفی دانش‌آموز','<div style="font-size:25px;text-align:center;padding:20px;color:#8a65b1">'+chosen+'</div><p>برای انتخاب دوباره، دکمه انتخاب تصادفی را بزنید.</p>',()=>{})}
+function groupMaker(){if(classRoster.length<2)return rosterDialog();openModal('گروه‌بندی دانش‌آموزان','<p>تعداد گروه‌ها را وارد کنید.</p><input id="groupCount" type="number" min="2" max="'+classRoster.length+'" value="4">',()=>{let n=Math.max(2,Math.min(classRoster.length,Number($('groupCount').value)||2)),arr=[...classRoster];for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}let groups=Array.from({length:n},()=>[]);arr.forEach((v,i)=>groups[i%n].push(v));let msg=groups.map((g,i)=>'گروه '+(i+1)+': '+g.join('، ')).join('\n');setTimeout(()=>openModal('نتیجه گروه‌بندی','<pre style="white-space:pre-wrap;line-height:2">'+msg+'</pre>',()=>{}),0)})}
+function attendanceDialog(){if(!classRoster.length)return rosterDialog();let html='<p>حاضران را علامت بزنید.</p><div style="max-height:45vh;overflow:auto;text-align:right">'+classRoster.map((n,i)=>'<label style="display:block;padding:7px;border-bottom:1px solid #eee"><input type="checkbox" id="att'+i+'" checked> '+n+'</label>').join('')+'</div>';openModal('حضور و غیاب',html,()=>{let present=classRoster.filter((_,i)=>$('att'+i)?.checked);let absent=classRoster.filter((_,i)=>!$('att'+i)?.checked);setTimeout(()=>openModal('گزارش حضور و غیاب','<p>حاضر: '+present.length+' نفر</p><p>'+present.join('، ')+'</p><p>غایب: '+absent.length+' نفر</p><p>'+absent.join('، ')+'</p>',()=>{}),0)})}
+document.querySelectorAll('[data-class]').forEach(b=>b.onclick=()=>({students:rosterDialog,picker:randomPicker,groups:groupMaker,attendance:attendanceDialog}[b.dataset.class])());
+$('handwritingBtn').onclick=()=>{
+ openModal('نوشتن با انگشت','<p class="small">در کادر زیر با انگشت یا ماوس بنویسید؛ سپس روی «افزودن به تخته» بزنید.</p><canvas id="handCanvas" width="900" height="300" style="width:100%;height:auto;border:1px solid #d9cce7;border-radius:12px;background:white;touch-action:none"></canvas><div class="row"><button id="handClear">پاک کردن نوشته</button><label>ضخامت</label><input id="handWidth" type="range" min="3" max="22" value="9"></div>',()=>{
+  const cv=$('handCanvas');let p=center(),data=cv.toDataURL('image/png');snapshot();let g=el('g',{class:'obj','data-id':++seq,'data-type':'handwriting',transform:`translate(${p.x-150} ${p.y-50})`});el('image',{x:0,y:0,width:300,height:100,href:data,preserveAspectRatio:'xMidYMid meet'},g);g.dataset.x=p.x-150;g.dataset.y=p.y-50;g.dataset.w=300;g.dataset.h=100;g.dataset.rot=0;addSelection(g);saveCurrent();select(g);
+ });
+ setTimeout(()=>{let cv=$('handCanvas');if(!cv)return;let c=cv.getContext('2d'),down=false,last=null; c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=9;
+ const pt=e=>{let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);last=pt(e)};
+ cv.onpointermove=e=>{if(!down)return;let q=pt(e);c.strokeStyle=$('color').value;c.lineWidth=+$('handWidth').value;c.beginPath();c.moveTo(last.x,last.y);c.lineTo(q.x,q.y);c.stroke();last=q};
+ cv.onpointerup=cv.onpointercancel=()=>down=false;
+ $('handClear').onclick=()=>c.clearRect(0,0,cv.width,cv.height);
+ },30);
+};
+})();
+</script>
+</body></html>
